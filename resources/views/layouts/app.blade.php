@@ -57,6 +57,43 @@
             font-weight: bold;
             font-size: 1.5rem;
         }
+        /* Pagination Styles */
+        .pagination {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+        .pagination li {
+            display: inline-block;
+        }
+        .pagination .page-link {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            color: #667eea;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .pagination .page-link:hover {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+            pointer-events: none;
+            background-color: #fff;
+            border-color: #dee2e6;
+        }
     </style>
     
     @stack('styles')

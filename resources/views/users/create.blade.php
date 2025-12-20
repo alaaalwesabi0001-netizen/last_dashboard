@@ -29,6 +29,7 @@
                                    name="name" 
                                    value="{{ old('name') }}" 
                                    required
+                                   maxlength="50"
                                    placeholder="أدخل اسم المستخدم">
                         </div>
                         @error('name')
@@ -48,9 +49,29 @@
                                    name="email" 
                                    value="{{ old('email') }}" 
                                    required
+                                   maxlength="100"
                                    placeholder="أدخل البريد الإلكتروني">
                         </div>
                         @error('email')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">رقم الهاتف</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-phone"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control @error('phone') is-invalid @enderror" 
+                                   id="phone" 
+                                   name="phone" 
+                                   value="{{ old('phone') }}" 
+                                   maxlength="15"
+                                   placeholder="أدخل رقم الهاتف">
+                        </div>
+                        @error('phone')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
@@ -89,21 +110,24 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="role" class="form-label">الصلاحية <span class="text-danger">*</span></label>
+                        <label for="role_id" class="form-label">الصلاحية <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">
                                 <i class="bi bi-shield-check"></i>
                             </span>
-                            <select class="form-select @error('role') is-invalid @enderror" 
-                                    id="role" 
-                                    name="role" 
+                            <select class="form-select @error('role_id') is-invalid @enderror" 
+                                    id="role_id" 
+                                    name="role_id" 
                                     required>
                                 <option value="">اختر الصلاحية</option>
-                                <option value="Admin" {{ old('role') === 'Admin' ? 'selected' : '' }}>مدير (Admin)</option>
-                                <option value="Employee" {{ old('role') === 'Employee' ? 'selected' : '' }}>موظف (Employee)</option>
+                                @foreach($roles as $role)
+                                    <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
+                                        {{ $role->name }} ({{ $role->permissions }})
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
-                        @error('role')
+                        @error('role_id')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
@@ -111,11 +135,11 @@
                     <div class="mb-3 form-check">
                         <input type="checkbox" 
                                class="form-check-input" 
-                               id="is_active" 
-                               name="is_active" 
+                               id="stats" 
+                               name="stats" 
                                value="1"
-                               {{ old('is_active', true) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="is_active">
+                               {{ old('stats', true) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="stats">
                             <i class="bi bi-check-circle me-1"></i>
                             تفعيل المستخدم (نشط)
                         </label>
@@ -137,4 +161,3 @@
     </div>
 </div>
 @endsection
-

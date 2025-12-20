@@ -16,6 +16,9 @@ class ContentInfo extends Model
         'content_type_id',
         'content',
         'content_en',
+        'file_path',
+        'file_type',
+        'file_name',
         'stats',
     ];
 

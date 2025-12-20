@@ -67,9 +67,11 @@ class ContentController extends Controller
             'content_type_id' => 'nullable|exists:content_types,id',
             'content' => 'nullable|string',
             'content_en' => 'nullable|string',
+            'file' => 'nullable|file|mimes:jpeg,jpg,png,gif,svg,mp4,avi,mov,wmv,mp3,wav,ogg,pdf,doc,docx|max:10240', // 10MB max
+            'file_type' => 'nullable|in:image,video,audio,pdf',
             'content_info_stats' => 'boolean',
             // Content Details
-            'URL' => 'nullable|string|max:100',
+            'URL' => 'nullable|string|max:500',
             'additional_info' => 'nullable|string',
             'additional_info_en' => 'nullable|string',
             'content_detail_stats' => 'boolean',
@@ -85,13 +87,48 @@ class ContentController extends Controller
 
         $content = Content::create($contentData);
 
+        // Handle file upload
+        $filePath = null;
+        $fileType = null;
+        $fileName = null;
+        
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $fileName = $file->getClientOriginalName();
+            
+            // Determine file type
+            $mimeType = $file->getMimeType();
+            if (str_starts_with($mimeType, 'image/')) {
+                $fileType = 'image';
+                $filePath = $file->store('content/images', 'public');
+            } elseif (str_starts_with($mimeType, 'video/')) {
+                $fileType = 'video';
+                $filePath = $file->store('content/videos', 'public');
+            } elseif (str_starts_with($mimeType, 'audio/')) {
+                $fileType = 'audio';
+                $filePath = $file->store('content/audio', 'public');
+            } elseif ($mimeType == 'application/pdf' || in_array($file->getClientOriginalExtension(), ['pdf', 'doc', 'docx'])) {
+                $fileType = 'pdf';
+                $filePath = $file->store('content/documents', 'public');
+            } else {
+                // Use provided file_type or default to pdf
+                $fileType = $validated['file_type'] ?? 'pdf';
+                $filePath = $file->store('content/documents', 'public');
+            }
+        } elseif (!empty($validated['file_type'])) {
+            $fileType = $validated['file_type'];
+        }
+
         // Create Content Info if provided
-        if (!empty($validated['content']) || !empty($validated['content_en']) || !empty($validated['content_type_id'])) {
+        if (!empty($validated['content']) || !empty($validated['content_en']) || !empty($validated['content_type_id']) || $filePath) {
             $contentInfo = ContentInfo::create([
                 'content_id' => $content->id,
                 'content_type_id' => $validated['content_type_id'] ?? null,
                 'content' => $validated['content'] ?? null,
                 'content_en' => $validated['content_en'] ?? null,
+                'file_path' => $filePath,
+                'file_type' => $fileType,
+                'file_name' => $fileName,
                 'stats' => $request->has('content_info_stats') ? 1 : 0,
             ]);
 
@@ -152,10 +189,12 @@ class ContentController extends Controller
             'content_type_id' => 'nullable|exists:content_types,id',
             'content' => 'nullable|string',
             'content_en' => 'nullable|string',
+            'file' => 'nullable|file|mimes:jpeg,jpg,png,gif,svg,mp4,avi,mov,wmv,mp3,wav,ogg,pdf,doc,docx|max:10240', // 10MB max
+            'file_type' => 'nullable|in:image,video,audio,pdf',
             'content_info_id' => 'nullable|exists:content_info,id',
             'content_info_stats' => 'boolean',
             // Content Details
-            'URL' => 'nullable|string|max:100',
+            'URL' => 'nullable|string|max:500',
             'additional_info' => 'nullable|string',
             'additional_info_en' => 'nullable|string',
             'content_detail_id' => 'nullable|exists:content_details,id',
@@ -170,16 +209,62 @@ class ContentController extends Controller
             'stats' => $request->has('stats') ? 1 : 0,
         ]);
 
+        // Handle file upload for update
+        $filePath = null;
+        $fileType = null;
+        $fileName = null;
+        
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $fileName = $file->getClientOriginalName();
+            
+            // Determine file type
+            $mimeType = $file->getMimeType();
+            if (str_starts_with($mimeType, 'image/')) {
+                $fileType = 'image';
+                $filePath = $file->store('content/images', 'public');
+            } elseif (str_starts_with($mimeType, 'video/')) {
+                $fileType = 'video';
+                $filePath = $file->store('content/videos', 'public');
+            } elseif (str_starts_with($mimeType, 'audio/')) {
+                $fileType = 'audio';
+                $filePath = $file->store('content/audio', 'public');
+            } elseif ($mimeType == 'application/pdf' || in_array($file->getClientOriginalExtension(), ['pdf', 'doc', 'docx'])) {
+                $fileType = 'pdf';
+                $filePath = $file->store('content/documents', 'public');
+            } else {
+                $fileType = $validated['file_type'] ?? 'pdf';
+                $filePath = $file->store('content/documents', 'public');
+            }
+        } elseif (!empty($validated['file_type'])) {
+            $fileType = $validated['file_type'];
+        }
+
         // Update or Create Content Info
         if (!empty($validated['content_info_id'])) {
             $contentInfo = ContentInfo::find($validated['content_info_id']);
             if ($contentInfo) {
-                $contentInfo->update([
+                $updateData = [
                     'content_type_id' => $validated['content_type_id'] ?? null,
                     'content' => $validated['content'] ?? null,
                     'content_en' => $validated['content_en'] ?? null,
                     'stats' => $request->has('content_info_stats') ? 1 : 0,
-                ]);
+                ];
+                
+                // Update file if new file uploaded
+                if ($filePath) {
+                    // Delete old file if exists
+                    if ($contentInfo->file_path) {
+                        \Storage::disk('public')->delete($contentInfo->file_path);
+                    }
+                    $updateData['file_path'] = $filePath;
+                    $updateData['file_type'] = $fileType;
+                    $updateData['file_name'] = $fileName;
+                } elseif ($fileType) {
+                    $updateData['file_type'] = $fileType;
+                }
+                
+                $contentInfo->update($updateData);
 
                 // Update or Create Content Detail
                 if (!empty($validated['content_detail_id'])) {
@@ -202,12 +287,15 @@ class ContentController extends Controller
                     ]);
                 }
             }
-        } elseif (!empty($validated['content']) || !empty($validated['content_en']) || !empty($validated['content_type_id'])) {
+        } elseif (!empty($validated['content']) || !empty($validated['content_en']) || !empty($validated['content_type_id']) || $filePath) {
             $contentInfo = ContentInfo::create([
                 'content_id' => $content->id,
                 'content_type_id' => $validated['content_type_id'] ?? null,
                 'content' => $validated['content'] ?? null,
                 'content_en' => $validated['content_en'] ?? null,
+                'file_path' => $filePath,
+                'file_type' => $fileType,
+                'file_name' => $fileName,
                 'stats' => $request->has('content_info_stats') ? 1 : 0,
             ]);
 
@@ -231,6 +319,13 @@ class ContentController extends Controller
      */
     public function destroy(Content $content)
     {
+        // Delete associated files
+        foreach ($content->contentInfos as $contentInfo) {
+            if ($contentInfo->file_path) {
+                \Storage::disk('public')->delete($contentInfo->file_path);
+            }
+        }
+
         $content->delete();
 
         return redirect()->route('contents.index')

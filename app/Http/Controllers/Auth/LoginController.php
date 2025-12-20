@@ -32,7 +32,7 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             // Check if user is active
-            if (!Auth::user()->is_active) {
+            if (!Auth::user()->stats) {
                 Auth::logout();
                 throw ValidationException::withMessages([
                     'email' => [__('حسابك غير مفعّل. يرجى الاتصال بالمسؤول.')],

@@ -119,9 +119,11 @@
         </div>
 
         <!-- Pagination -->
-        <div class="mt-3">
+        @if($contents->hasPages())
+        <div class="mt-4 d-flex justify-content-center">
             {{ $contents->links() }}
         </div>
+        @endif
         @else
         <div class="text-center py-5">
             <i class="bi bi-file-earmark-text" style="font-size: 3rem; color: #ccc;"></i>

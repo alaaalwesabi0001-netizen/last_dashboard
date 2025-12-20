@@ -47,7 +47,7 @@ class NewsController extends Controller
 
         $news = $query->latest()->paginate(15);
         $categories = NewsCategory::all();
-        $authors = \App\Models\User::where('is_active', true)->get();
+        $authors = \App\Models\User::where('stats', 1)->get();
 
         return view('news.index', compact('news', 'categories', 'authors'));
     }
@@ -58,7 +58,7 @@ class NewsController extends Controller
     public function create()
     {
         $categories = NewsCategory::all();
-        $authors = \App\Models\User::where('is_active', true)->get();
+        $authors = \App\Models\User::where('stats', 1)->get();
         return view('news.create', compact('categories', 'authors'));
     }
 
@@ -128,7 +128,7 @@ class NewsController extends Controller
     public function edit(News $news)
     {
         $categories = NewsCategory::all();
-        $authors = \App\Models\User::where('is_active', true)->get();
+        $authors = \App\Models\User::where('stats', 1)->get();
         return view('news.edit', compact('news', 'categories', 'authors'));
     }
 

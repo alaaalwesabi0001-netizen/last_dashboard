@@ -40,48 +40,156 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->midd
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
-    // User Management Routes
-    Route::resource('users', UserController::class);
-    Route::post('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle-active');
+    // User Management Routes - Admin only
+    Route::middleware(['permission:all'])->group(function () {
+        Route::resource('users', UserController::class);
+        Route::post('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle-active');
+    });
     
     // Request Management Routes
-    Route::resource('requests', RequestController::class);
-    Route::post('/requests/{request}/update-status', [RequestController::class, 'updateStatus'])->name('requests.update-status');
+    // View routes - Admin, Employee, User can view (Employee has insert permission)
+    Route::get('/requests', [RequestController::class, 'index'])->middleware('permission:view,all,insert')->name('requests.index');
+    // Create routes must come before the wildcard route to avoid 404 on /requests/create
+    // Admin and Employee routes (create, edit, update, delete, update-status)
+    Route::middleware(['permission:all,insert'])->group(function () {
+        Route::get('/requests/create', [RequestController::class, 'create'])->name('requests.create');
+        Route::post('/requests', [RequestController::class, 'store'])->name('requests.store');
+        Route::get('/requests/{request}/edit', [RequestController::class, 'edit'])->name('requests.edit');
+        Route::put('/requests/{request}', [RequestController::class, 'update'])->name('requests.update');
+        Route::delete('/requests/{request}', [RequestController::class, 'destroy'])->name('requests.destroy');
+        Route::post('/requests/{request}/update-status', [RequestController::class, 'updateStatus'])->name('requests.update-status');
+    });
+    // Show route after create to prevent collision - All authenticated users can view
+    Route::get('/requests/{request}', [RequestController::class, 'show'])->middleware('permission:view,all,insert')->name('requests.show');
     
     // Project Management Routes
-    Route::resource('projects', ProjectController::class);
-    Route::post('/projects/{project}/toggle-active', [ProjectController::class, 'toggleActive'])->name('projects.toggle-active');
-    Route::post('/projects/{project}/toggle-featured', [ProjectController::class, 'toggleFeatured'])->name('projects.toggle-featured');
+    // View routes - All authenticated users (Admin, Employee, User) can view
+    Route::get('/projects', [ProjectController::class, 'index'])->middleware('permission:view,all')->name('projects.index');
+    // Create routes before wildcard show - Admin only
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+        Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
+    });
+    // Admin only routes (edit, update, delete)
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
+        Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+        Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+        Route::post('/projects/{project}/toggle-active', [ProjectController::class, 'toggleActive'])->name('projects.toggle-active');
+        Route::post('/projects/{project}/toggle-featured', [ProjectController::class, 'toggleFeatured'])->name('projects.toggle-featured');
+    });
+    // Show route after create
+    Route::get('/projects/{project}', [ProjectController::class, 'show'])->middleware('permission:view,all')->name('projects.show');
     
     // News Management Routes
-    Route::resource('news', NewsController::class);
-    Route::post('/news/{news}/toggle-featured', [NewsController::class, 'toggleFeatured'])->name('news.toggle-featured');
+    Route::get('/news', [NewsController::class, 'index'])->middleware('permission:view,all')->name('news.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/news/create', [NewsController::class, 'create'])->name('news.create');
+        Route::post('/news', [NewsController::class, 'store'])->name('news.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/news/{news}/edit', [NewsController::class, 'edit'])->name('news.edit');
+        Route::put('/news/{news}', [NewsController::class, 'update'])->name('news.update');
+        Route::delete('/news/{news}', [NewsController::class, 'destroy'])->name('news.destroy');
+        Route::post('/news/{news}/toggle-featured', [NewsController::class, 'toggleFeatured'])->name('news.toggle-featured');
+    });
+    Route::get('/news/{news}', [NewsController::class, 'show'])->middleware('permission:view,all')->name('news.show');
     
     // Advertisement Management Routes
-    Route::resource('advertisements', AdvertisementController::class);
-    Route::post('/advertisements/{advertisement}/toggle-active', [AdvertisementController::class, 'toggleActive'])->name('advertisements.toggle-active');
+    Route::get('/advertisements', [AdvertisementController::class, 'index'])->middleware('permission:view,all')->name('advertisements.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/advertisements/create', [AdvertisementController::class, 'create'])->name('advertisements.create');
+        Route::post('/advertisements', [AdvertisementController::class, 'store'])->name('advertisements.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/advertisements/{advertisement}/edit', [AdvertisementController::class, 'edit'])->name('advertisements.edit');
+        Route::put('/advertisements/{advertisement}', [AdvertisementController::class, 'update'])->name('advertisements.update');
+        Route::delete('/advertisements/{advertisement}', [AdvertisementController::class, 'destroy'])->name('advertisements.destroy');
+        Route::post('/advertisements/{advertisement}/toggle-active', [AdvertisementController::class, 'toggleActive'])->name('advertisements.toggle-active');
+    });
+    Route::get('/advertisements/{advertisement}', [AdvertisementController::class, 'show'])->middleware('permission:view,all')->name('advertisements.show');
     
     // Service Management Routes
-    Route::resource('services', ServiceController::class);
-    Route::post('/services/{service}/toggle-featured', [ServiceController::class, 'toggleFeatured'])->name('services.toggle-featured');
+    Route::get('/services', [ServiceController::class, 'index'])->middleware('permission:view,all')->name('services.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/services/create', [ServiceController::class, 'create'])->name('services.create');
+        Route::post('/services', [ServiceController::class, 'store'])->name('services.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/services/{service}/edit', [ServiceController::class, 'edit'])->name('services.edit');
+        Route::put('/services/{service}', [ServiceController::class, 'update'])->name('services.update');
+        Route::delete('/services/{service}', [ServiceController::class, 'destroy'])->name('services.destroy');
+        Route::post('/services/{service}/toggle-featured', [ServiceController::class, 'toggleFeatured'])->name('services.toggle-featured');
+    });
+    Route::get('/services/{service}', [ServiceController::class, 'show'])->middleware('permission:view,all')->name('services.show');
     
     // Content Management Routes
-    Route::resource('pages', PageController::class);
-    Route::post('/pages/{page}/toggle-active', [PageController::class, 'toggleActive'])->name('pages.toggle-active');
+    Route::get('/pages', [PageController::class, 'index'])->middleware('permission:view,all')->name('pages.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
+        Route::post('/pages', [PageController::class, 'store'])->name('pages.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+        Route::put('/pages/{page}', [PageController::class, 'update'])->name('pages.update');
+        Route::delete('/pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
+        Route::post('/pages/{page}/toggle-active', [PageController::class, 'toggleActive'])->name('pages.toggle-active');
+    });
+    Route::get('/pages/{page}', [PageController::class, 'show'])->middleware('permission:view,all')->name('pages.show');
     
-    Route::resource('content-types', ContentTypeController::class);
-    Route::post('/content-types/{contentType}/toggle-active', [ContentTypeController::class, 'toggleActive'])->name('content-types.toggle-active');
+    Route::get('/content-types', [ContentTypeController::class, 'index'])->middleware('permission:view,all')->name('content-types.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/content-types/create', [ContentTypeController::class, 'create'])->name('content-types.create');
+        Route::post('/content-types', [ContentTypeController::class, 'store'])->name('content-types.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/content-types/{contentType}/edit', [ContentTypeController::class, 'edit'])->name('content-types.edit');
+        Route::put('/content-types/{contentType}', [ContentTypeController::class, 'update'])->name('content-types.update');
+        Route::delete('/content-types/{contentType}', [ContentTypeController::class, 'destroy'])->name('content-types.destroy');
+        Route::post('/content-types/{contentType}/toggle-active', [ContentTypeController::class, 'toggleActive'])->name('content-types.toggle-active');
+    });
+    Route::get('/content-types/{contentType}', [ContentTypeController::class, 'show'])->middleware('permission:view,all')->name('content-types.show');
     
-    Route::resource('contents', ContentController::class);
-    Route::post('/contents/{content}/toggle-active', [ContentController::class, 'toggleActive'])->name('contents.toggle-active');
+    Route::get('/contents', [ContentController::class, 'index'])->middleware('permission:view,all')->name('contents.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/contents/create', [ContentController::class, 'create'])->name('contents.create');
+        Route::post('/contents', [ContentController::class, 'store'])->name('contents.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/contents/{content}/edit', [ContentController::class, 'edit'])->name('contents.edit');
+        Route::put('/contents/{content}', [ContentController::class, 'update'])->name('contents.update');
+        Route::delete('/contents/{content}', [ContentController::class, 'destroy'])->name('contents.destroy');
+        Route::post('/contents/{content}/toggle-active', [ContentController::class, 'toggleActive'])->name('contents.toggle-active');
+    });
+    Route::get('/contents/{content}', [ContentController::class, 'show'])->middleware('permission:view,all')->name('contents.show');
     
     // Government Facilities Management Routes
-    Route::resource('government-facilities', GovernmentFacilityController::class);
-    Route::post('/government-facilities/{governmentFacility}/toggle-featured', [GovernmentFacilityController::class, 'toggleFeatured'])->name('government-facilities.toggle-featured');
-    Route::post('/government-facilities/{governmentFacility}/toggle-active', [GovernmentFacilityController::class, 'toggleActive'])->name('government-facilities.toggle-active');
+    Route::get('/government-facilities', [GovernmentFacilityController::class, 'index'])->middleware('permission:view,all')->name('government-facilities.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/government-facilities/create', [GovernmentFacilityController::class, 'create'])->name('government-facilities.create');
+        Route::post('/government-facilities', [GovernmentFacilityController::class, 'store'])->name('government-facilities.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/government-facilities/{governmentFacility}/edit', [GovernmentFacilityController::class, 'edit'])->name('government-facilities.edit');
+        Route::put('/government-facilities/{governmentFacility}', [GovernmentFacilityController::class, 'update'])->name('government-facilities.update');
+        Route::delete('/government-facilities/{governmentFacility}', [GovernmentFacilityController::class, 'destroy'])->name('government-facilities.destroy');
+        Route::post('/government-facilities/{governmentFacility}/toggle-featured', [GovernmentFacilityController::class, 'toggleFeatured'])->name('government-facilities.toggle-featured');
+        Route::post('/government-facilities/{governmentFacility}/toggle-active', [GovernmentFacilityController::class, 'toggleActive'])->name('government-facilities.toggle-active');
+    });
+    Route::get('/government-facilities/{governmentFacility}', [GovernmentFacilityController::class, 'show'])->middleware('permission:view,all')->name('government-facilities.show');
     
     // Partners Management Routes
-    Route::resource('partners', PartnerController::class);
-    Route::post('/partners/{partner}/toggle-featured', [PartnerController::class, 'toggleFeatured'])->name('partners.toggle-featured');
-    Route::post('/partners/{partner}/toggle-active', [PartnerController::class, 'toggleActive'])->name('partners.toggle-active');
+    Route::get('/partners', [PartnerController::class, 'index'])->middleware('permission:view,all')->name('partners.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/partners/create', [PartnerController::class, 'create'])->name('partners.create');
+        Route::post('/partners', [PartnerController::class, 'store'])->name('partners.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/partners/{partner}/edit', [PartnerController::class, 'edit'])->name('partners.edit');
+        Route::put('/partners/{partner}', [PartnerController::class, 'update'])->name('partners.update');
+        Route::delete('/partners/{partner}', [PartnerController::class, 'destroy'])->name('partners.destroy');
+        Route::post('/partners/{partner}/toggle-featured', [PartnerController::class, 'toggleFeatured'])->name('partners.toggle-featured');
+        Route::post('/partners/{partner}/toggle-active', [PartnerController::class, 'toggleActive'])->name('partners.toggle-active');
+    });
+    Route::get('/partners/{partner}', [PartnerController::class, 'show'])->middleware('permission:view,all')->name('partners.show');
 });

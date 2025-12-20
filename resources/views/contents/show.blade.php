@@ -95,6 +95,51 @@
                             </div>
                         @endif
 
+                        @if($contentInfo->file_path)
+                            <div class="mb-3">
+                                <strong>الملف المرفق:</strong>
+                                <div class="mt-2">
+                                    @if($contentInfo->file_type == 'image')
+                                        <div class="text-center">
+                                            <img src="{{ asset('storage/' . $contentInfo->file_path) }}" 
+                                                 alt="{{ $contentInfo->file_name ?? 'صورة' }}" 
+                                                 class="img-fluid rounded shadow-sm" 
+                                                 style="max-width: 100%; max-height: 600px; object-fit: contain;">
+                                        </div>
+                                    @elseif($contentInfo->file_type == 'video')
+                                        <div class="text-center">
+                                            <video controls class="w-100 rounded shadow-sm" style="max-height: 600px;">
+                                                <source src="{{ asset('storage/' . $contentInfo->file_path) }}" type="video/mp4">
+                                                <source src="{{ asset('storage/' . $contentInfo->file_path) }}" type="video/webm">
+                                                <source src="{{ asset('storage/' . $contentInfo->file_path) }}" type="video/ogg">
+                                                متصفحك لا يدعم تشغيل الفيديو.
+                                            </video>
+                                        </div>
+                                    @elseif($contentInfo->file_type == 'audio')
+                                        <div class="p-3 bg-light rounded">
+                                            <audio controls class="w-100">
+                                                <source src="{{ asset('storage/' . $contentInfo->file_path) }}" type="audio/mpeg">
+                                                <source src="{{ asset('storage/' . $contentInfo->file_path) }}" type="audio/wav">
+                                                <source src="{{ asset('storage/' . $contentInfo->file_path) }}" type="audio/ogg">
+                                                متصفحك لا يدعم تشغيل الصوت.
+                                            </audio>
+                                        </div>
+                                    @else
+                                        <div class="alert alert-info d-flex align-items-center">
+                                            <i class="bi bi-file-earmark-pdf me-2" style="font-size: 2rem;"></i>
+                                            <div class="flex-grow-1">
+                                                <strong>ملف:</strong> {{ $contentInfo->file_name ?? 'ملف' }}
+                                                <br>
+                                                <a href="{{ asset('storage/' . $contentInfo->file_path) }}" download class="btn btn-sm btn-info mt-2">
+                                                    <i class="bi bi-download"></i> تحميل الملف
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
                         @if($contentInfo->contentDetails->count() > 0)
                             <hr class="my-3">
                             <h6 class="text-secondary mb-3"><i class="bi bi-link-45deg me-1"></i>تفاصيل إضافية</h6>

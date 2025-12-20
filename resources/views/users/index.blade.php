@@ -10,10 +10,12 @@
             <i class="bi bi-people me-2"></i>
             قائمة المستخدمين
         </h5>
+        @can('all')
         <a href="{{ route('users.create') }}" class="btn btn-light">
             <i class="bi bi-person-plus me-1"></i>
             إضافة مستخدم جديد
         </a>
+        @endcan
     </div>
     <div class="card-body">
         @if($users->count() > 0)
@@ -24,34 +26,46 @@
                         <th>#</th>
                         <th>الاسم</th>
                         <th>البريد الإلكتروني</th>
+                        <th>رقم الهاتف</th>
                         <th>الصلاحية</th>
                         <th>الحالة</th>
                         <th>تاريخ الإنشاء</th>
+                        @can('all')
                         <th>الإجراءات</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($users as $user)
-                    <tr class="{{ !$user->is_active ? 'table-secondary' : '' }}">
+                    <tr class="{{ !$user->stats ? 'table-secondary' : '' }}">
                         <td>{{ $user->id }}</td>
                         <td>
                             <i class="bi bi-person-circle me-2"></i>
                             {{ $user->name }}
                         </td>
                         <td>{{ $user->email }}</td>
+                        <td>{{ $user->phone ?? '-' }}</td>
                         <td>
-                            @if($user->role === 'Admin')
-                                <span class="badge bg-danger">
-                                    <i class="bi bi-shield-check me-1"></i>مدير
-                                </span>
+                            @if($user->role)
+                                @if($user->role->permissions === 'all')
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-shield-check me-1"></i>{{ $user->role->name }}
+                                    </span>
+                                @elseif($user->role->permissions === 'insert')
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-person me-1"></i>{{ $user->role->name }}
+                                    </span>
+                                @else
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-eye me-1"></i>{{ $user->role->name }}
+                                    </span>
+                                @endif
                             @else
-                                <span class="badge bg-info">
-                                    <i class="bi bi-person me-1"></i>موظف
-                                </span>
+                                <span class="badge bg-secondary">-</span>
                             @endif
                         </td>
                         <td>
-                            @if($user->is_active)
+                            @if($user->stats)
                                 <span class="badge bg-success">
                                     <i class="bi bi-check-circle me-1"></i>نشط
                                 </span>
@@ -62,6 +76,7 @@
                             @endif
                         </td>
                         <td>{{ $user->created_at->format('Y-m-d') }}</td>
+                        @can('all')
                         <td>
                             <div class="d-flex gap-1 flex-wrap">
                                 <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-warning">
@@ -71,11 +86,11 @@
                                 <form action="{{ route('users.toggle-active', $user) }}" method="POST" class="d-inline">
                                     @csrf
                                     <button type="submit" 
-                                            class="btn btn-sm {{ $user->is_active ? 'btn-secondary' : 'btn-success' }}"
-                                            title="{{ $user->is_active ? 'إلغاء التفعيل' : 'تفعيل' }}"
-                                            onclick="return confirm('{{ $user->is_active ? 'هل تريد إلغاء تفعيل هذا المستخدم؟' : 'هل تريد تفعيل هذا المستخدم؟' }}');">
-                                        <i class="bi bi-{{ $user->is_active ? 'toggle-on' : 'toggle-off' }}"></i>
-                                        {{ $user->is_active ? 'إلغاء التفعيل' : 'تفعيل' }}
+                                            class="btn btn-sm {{ $user->stats ? 'btn-secondary' : 'btn-success' }}"
+                                            title="{{ $user->stats ? 'إلغاء التفعيل' : 'تفعيل' }}"
+                                            onclick="return confirm('{{ $user->stats ? 'هل تريد إلغاء تفعيل هذا المستخدم؟' : 'هل تريد تفعيل هذا المستخدم؟' }}');">
+                                        <i class="bi bi-{{ $user->stats ? 'toggle-on' : 'toggle-off' }}"></i>
+                                        {{ $user->stats ? 'إلغاء التفعيل' : 'تفعيل' }}
                                     </button>
                                 </form>
                                 <form action="{{ route('users.destroy', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم؟');">
@@ -88,6 +103,7 @@
                                 @endif
                             </div>
                         </td>
+                        @endcan
                     </tr>
                     @endforeach
                 </tbody>
@@ -102,13 +118,14 @@
         <div class="text-center py-5">
             <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
             <p class="text-muted mt-3">لا يوجد مستخدمين بعد</p>
+            @can('all')
             <a href="{{ route('users.create') }}" class="btn btn-primary">
                 <i class="bi bi-person-plus me-1"></i>
                 إضافة أول مستخدم
             </a>
+            @endcan
         </div>
         @endif
     </div>
 </div>
 @endsection
-

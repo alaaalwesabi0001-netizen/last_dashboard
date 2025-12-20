@@ -50,7 +50,7 @@ class ProjectController extends Controller
         $projects = $query->latest()->paginate(15);
         $statuses = ProjectStatus::all();
         $categories = ProjectCategory::all();
-        $owners = User::where('is_active', true)->get();
+        $owners = User::where('stats', 1)->get();
 
         return view('projects.index', compact('projects', 'statuses', 'categories', 'owners'));
     }
@@ -62,7 +62,7 @@ class ProjectController extends Controller
     {
         $categories = ProjectCategory::all();
         $statuses = ProjectStatus::all();
-        $owners = User::where('is_active', true)->get();
+        $owners = User::where('stats', 1)->get();
         $requests = RequestModel::with(['user', 'requestType'])->latest()->get();
         
         return view('projects.create', compact('categories', 'statuses', 'owners', 'requests'));
@@ -118,7 +118,7 @@ class ProjectController extends Controller
     {
         $categories = ProjectCategory::all();
         $statuses = ProjectStatus::all();
-        $owners = User::where('is_active', true)->get();
+        $owners = User::where('stats', 1)->get();
         $requests = RequestModel::with(['user', 'requestType'])->latest()->get();
         
         return view('projects.edit', compact('project', 'categories', 'statuses', 'owners', 'requests'));

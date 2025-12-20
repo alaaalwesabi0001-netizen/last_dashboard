@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::latest()->paginate(10);
+        $users = User::with('role')->latest()->paginate(10);
         return view('users.index', compact('users'));
     }
 
@@ -23,7 +24,8 @@ class UserController extends Controller
      */
     public function create()
     {
-        return view('users.create');
+        $roles = Role::all();
+        return view('users.create', compact('roles'));
     }
 
     /**
@@ -32,15 +34,16 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'name' => 'required|string|max:50',
+            'email' => 'required|string|email|max:100|unique:users',
+            'phone' => 'nullable|string|max:15',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:Admin,Employee',
-            'is_active' => 'boolean',
+            'role_id' => 'required|exists:roles,id',
+            'stats' => 'boolean',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
-        $validated['is_active'] = $request->has('is_active') ? true : false;
+        $validated['stats'] = $request->has('stats') ? 1 : 0;
 
         User::create($validated);
 
@@ -53,7 +56,8 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
-        return view('users.edit', compact('user'));
+        $roles = Role::all();
+        return view('users.edit', compact('user', 'roles'));
     }
 
     /**
@@ -62,11 +66,12 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'name' => 'required|string|max:50',
+            'email' => ['required', 'string', 'email', 'max:100', Rule::unique('users')->ignore($user->id)],
+            'phone' => 'nullable|string|max:15',
             'password' => 'nullable|string|min:8|confirmed',
-            'role' => 'required|in:Admin,Employee',
-            'is_active' => 'boolean',
+            'role_id' => 'required|exists:roles,id',
+            'stats' => 'boolean',
         ]);
 
         if (!empty($validated['password'])) {
@@ -75,7 +80,7 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
-        $validated['is_active'] = $request->has('is_active') ? true : false;
+        $validated['stats'] = $request->has('stats') ? 1 : 0;
 
         $user->update($validated);
 
@@ -111,9 +116,10 @@ class UserController extends Controller
                 ->with('error', 'لا يمكنك إلغاء تفعيل حسابك الخاص');
         }
 
-        $user->update(['is_active' => !$user->is_active]);
+        $newStats = $user->stats ? 0 : 1;
+        $user->update(['stats' => $newStats]);
 
-        $message = $user->is_active 
+        $message = $newStats 
             ? 'تم تفعيل المستخدم بنجاح' 
             : 'تم إلغاء تفعيل المستخدم بنجاح';
 
@@ -121,4 +127,3 @@ class UserController extends Controller
             ->with('success', $message);
     }
 }
-
