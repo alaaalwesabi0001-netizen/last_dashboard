@@ -17,7 +17,7 @@
         }
         .sidebar {
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #0d679fff 0%, #0d679fff 100%);
             box-shadow: 2px 0 10px rgba(0,0,0,0.1);
         }
         .sidebar .nav-link {
@@ -41,17 +41,17 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
         }
         .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #0d679fff 100%);
             color: white;
             border-radius: 12px 12px 0 0 !important;
             padding: 20px;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #0d679fff 100%);
             border: none;
         }
         .btn-primary:hover {
-            background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%);
+            background: linear-gradient(135deg, #5568d3 0%, #0d679fff 100%);
         }
         .navbar-brand {
             font-weight: bold;
@@ -94,6 +94,16 @@
             background-color: #fff;
             border-color: #dee2e6;
         }
+        .logo {
+            display: flex;
+            background-color: #fff;
+            justify-content: center;
+            
+        }
+
+        .logo img {
+            width: 82px;
+        }
     </style>
     
     @stack('styles')
@@ -105,6 +115,9 @@
             <!-- Sidebar -->
             <nav class="col-md-3 col-lg-2 sidebar">
                 <div class="position-sticky pt-3">
+                     <div class='logo'>
+                    <img src="{{ asset('images/MM.png') }}"/>
+                    </div>
                     <div class="text-center mb-4">
                         <h4 class="text-white mb-0">
                             <i class="bi bi-speedometer2"></i> لوحة التحكم

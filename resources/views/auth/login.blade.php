@@ -3,10 +3,15 @@
 @section('title', 'تسجيل الدخول')
 
 @section('content')
+
 <div class="container">
     <div class="row justify-content-center align-items-center" style="min-height: 100vh;">
         <div class="col-md-5">
+            
             <div class="card">
+                 <div class='logo'>
+            <img src="{{ asset('images/MM.png') }}"/>
+        </div>
                 <div class="card-header text-center">
                     <h3 class="mb-0">
                         <i class="bi bi-box-arrow-in-right me-2"></i>
