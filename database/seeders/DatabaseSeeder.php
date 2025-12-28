@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             RequestTypeSeeder::class,
             ProjectCategorySeeder::class,
             ProjectStatusSeeder::class,
+            GovernorateSeeder::class,
+            ProjectSeeder::class,
             NewsCategorySeeder::class,
             ServiceCategorySeeder::class,
             // Content Management Seeders

@@ -154,14 +154,62 @@
 
                     <div class="row">
                         <div class="col-md-4 mb-3">
-                            <label for="location" class="form-label">الموقع</label>
+                            <label for="governorate_id" class="form-label">المحافظة</label>
+                            <select class="form-select @error('governorate_id') is-invalid @enderror" id="governorate_id" name="governorate_id">
+                                <option value="">اختر المحافظة</option>
+                                @foreach($governorates as $governorate)
+                                    <option value="{{ $governorate->id }}" 
+                                        data-lat="{{ $governorate->latitude }}" 
+                                        data-lng="{{ $governorate->longitude }}"
+                                        {{ old('governorate_id') == $governorate->id ? 'selected' : '' }}>
+                                        {{ $governorate->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('governorate_id')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="location" class="form-label">الموقع التفصيلي</label>
                             <input type="text" 
                                    class="form-control @error('location') is-invalid @enderror" 
                                    id="location" 
                                    name="location" 
                                    value="{{ old('location') }}" 
-                                   placeholder="موقع المشروع">
+                                   placeholder="موقع المشروع التفصيلي">
                             @error('location')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-2 mb-3">
+                            <label for="latitude" class="form-label">خط العرض</label>
+                            <input type="number" 
+                                   class="form-control @error('latitude') is-invalid @enderror" 
+                                   id="latitude" 
+                                   name="latitude" 
+                                   value="{{ old('latitude') }}" 
+                                   step="0.00000001"
+                                   placeholder="15.3694">
+                            <small class="text-muted">اختياري</small>
+                            @error('latitude')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-2 mb-3">
+                            <label for="longitude" class="form-label">خط الطول</label>
+                            <input type="number" 
+                                   class="form-control @error('longitude') is-invalid @enderror" 
+                                   id="longitude" 
+                                   name="longitude" 
+                                   value="{{ old('longitude') }}" 
+                                   step="0.00000001"
+                                   placeholder="44.1910">
+                            <small class="text-muted">اختياري</small>
+                            @error('longitude')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                         </div>
@@ -239,5 +287,17 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script>
+    // تعبئة الإحداثيات تلقائياً عند اختيار المحافظة
+    document.getElementById('governorate_id').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.value && selectedOption.dataset.lat && selectedOption.dataset.lng) {
+            document.getElementById('latitude').value = selectedOption.dataset.lat;
+            document.getElementById('longitude').value = selectedOption.dataset.lng;
+        }
+    });
+</script>
+@endpush
 @endsection
 

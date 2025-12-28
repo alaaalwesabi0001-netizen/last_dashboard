@@ -120,4 +120,32 @@ class PageController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * AJAX search for pages
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $stats = $request->stats ?? 'all';
+
+        $query = Page::query();
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('page_name', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('page_name_en', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by status
+        if ($stats != 'all') {
+            $query->where('stats', $stats);
+        }
+
+        $pages = $query->withCount('contents')->latest()->paginate(15);
+
+        return view('pages.ajax_search', ['data' => $pages]);
+    }
 }

@@ -19,17 +19,19 @@
     </div>
     <div class="card-body">
         <!-- Filters -->
-        <form method="GET" action="{{ route('services.index') }}" class="row g-3 mb-4">
+        <div class="row g-3 mb-4">
+            <input type="hidden" id="token_search" value="{{ csrf_token() }}">
+            <input type="hidden" id="ajax_search_url" value="{{ route('services.ajax-search') }}">
             <div class="col-md-3">
                 <label class="form-label">البحث</label>
-                <input type="text" name="search" class="form-control" value="{{ request('search') }}" placeholder="اسم الخدمة، الوصف...">
+                <input type="text" id="search_by_text" class="form-control" placeholder="اسم الخدمة، الوصف...">
             </div>
             <div class="col-md-2">
                 <label class="form-label">الفئة</label>
-                <select name="category" class="form-select">
-                    <option value="">جميع الفئات</option>
+                <select id="category_search" class="form-select">
+                    <option value="all">جميع الفئات</option>
                     @foreach($categories as $category)
-                        <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                        <option value="{{ $category->id }}">
                             {{ $category->name }}
                         </option>
                     @endforeach
@@ -37,36 +39,42 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label">نوع الخدمة</label>
-                <select name="service_type" class="form-select">
-                    <option value="">جميع الأنواع</option>
-                    <option value="free" {{ request('service_type') == 'free' ? 'selected' : '' }}>مجانية</option>
-                    <option value="paid" {{ request('service_type') == 'paid' ? 'selected' : '' }}>مدفوعة</option>
-                    <option value="subscription" {{ request('service_type') == 'subscription' ? 'selected' : '' }}>اشتراك</option>
+                <select id="service_type_search" class="form-select">
+                    <option value="all">جميع الأنواع</option>
+                    <option value="free">مجانية</option>
+                    <option value="paid">مدفوعة</option>
+                    <option value="subscription">اشتراك</option>
                 </select>
             </div>
             <div class="col-md-2">
                 <label class="form-label">الحالة</label>
-                <select name="status" class="form-select">
-                    <option value="">جميع الحالات</option>
-                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>نشطة</option>
-                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>غير نشطة</option>
-                    <option value="coming_soon" {{ request('status') == 'coming_soon' ? 'selected' : '' }}>قريباً</option>
+                <select id="status_search" class="form-select">
+                    <option value="all">جميع الحالات</option>
+                    <option value="active">نشطة</option>
+                    <option value="inactive">غير نشطة</option>
+                    <option value="coming_soon">قريباً</option>
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
+                <label class="form-label">مميز</label>
+                <select id="featured_search" class="form-select">
+                    <option value="all">الكل</option>
+                    <option value="1">مميز</option>
+                    <option value="0">غير مميز</option>
+                </select>
+            </div>
+            <div class="col-md-1">
                 <label class="form-label">&nbsp;</label>
                 <div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-funnel me-1"></i>تصفية
-                    </button>
                     <a href="{{ route('services.index') }}" class="btn btn-secondary">
                         <i class="bi bi-x-circle me-1"></i>إعادة تعيين
                     </a>
                 </div>
             </div>
-        </form>
+        </div>
 
-        @if($services->count() > 0)
+        <div id="ajax_responce_serarchDiv">
+            @if($services->count() > 0)
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
@@ -179,20 +187,24 @@
             </table>
         </div>
 
-        <div class="mt-3">
-            {{ $services->links() }}
+            <div class="mt-3">
+                {{ $services->links() }}
+            </div>
+            @else
+            <div class="text-center py-5">
+                <i class="bi bi-gear" style="font-size: 3rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">لا يوجد خدمات بعد</p>
+                <a href="{{ route('services.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    إضافة أول خدمة
+                </a>
+            </div>
+            @endif
         </div>
-        @else
-        <div class="text-center py-5">
-            <i class="bi bi-gear" style="font-size: 3rem; color: #ccc;"></i>
-            <p class="text-muted mt-3">لا يوجد خدمات بعد</p>
-            <a href="{{ route('services.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>
-                إضافة أول خدمة
-            </a>
-        </div>
-        @endif
     </div>
 </div>
+@push('scripts')
+<script src="{{ asset('js/services.js') }}"></script>
+@endpush
 @endsection
 

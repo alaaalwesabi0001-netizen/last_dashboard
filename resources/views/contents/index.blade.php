@@ -19,17 +19,19 @@
     </div>
     <div class="card-body">
         <!-- Filters -->
-        <form method="GET" action="{{ route('contents.index') }}" class="row g-3 mb-4">
+        <div class="row g-3 mb-4">
+            <input type="hidden" id="token_search" value="{{ csrf_token() }}">
+            <input type="hidden" id="ajax_search_url" value="{{ route('contents.ajax-search') }}">
             <div class="col-md-3">
                 <label class="form-label">البحث</label>
-                <input type="text" name="search" class="form-control" value="{{ request('search') }}" placeholder="Slug...">
+                <input type="text" id="search_by_text" class="form-control" placeholder="Slug...">
             </div>
             <div class="col-md-3">
                 <label class="form-label">الصفحة</label>
-                <select name="page_id" class="form-select">
-                    <option value="">جميع الصفحات</option>
+                <select id="page_id_search" class="form-select">
+                    <option value="all">جميع الصفحات</option>
                     @foreach($pages as $page)
-                        <option value="{{ $page->id }}" {{ request('page_id') == $page->id ? 'selected' : '' }}>
+                        <option value="{{ $page->id }}">
                             {{ $page->page_name }}
                         </option>
                     @endforeach
@@ -37,26 +39,24 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label">الحالة</label>
-                <select name="stats" class="form-select">
-                    <option value="">الكل</option>
-                    <option value="1" {{ request('stats') == '1' ? 'selected' : '' }}>نشط</option>
-                    <option value="0" {{ request('stats') == '0' ? 'selected' : '' }}>غير نشط</option>
+                <select id="stats_search" class="form-select">
+                    <option value="all">الكل</option>
+                    <option value="1">نشط</option>
+                    <option value="0">غير نشط</option>
                 </select>
             </div>
             <div class="col-md-4">
                 <label class="form-label">&nbsp;</label>
                 <div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-funnel me-1"></i>تصفية
-                    </button>
                     <a href="{{ route('contents.index') }}" class="btn btn-secondary">
                         <i class="bi bi-x-circle me-1"></i>إعادة تعيين
                     </a>
                 </div>
             </div>
-        </form>
+        </div>
 
-        @if($contents->count() > 0)
+        <div id="ajax_responce_serarchDiv">
+            @if($contents->count() > 0)
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
@@ -118,23 +118,27 @@
             </table>
         </div>
 
-        <!-- Pagination -->
-        @if($contents->hasPages())
-        <div class="mt-4 d-flex justify-content-center">
-            {{ $contents->links() }}
+            <!-- Pagination -->
+            @if($contents->hasPages())
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $contents->links() }}
+            </div>
+            @endif
+            @else
+            <div class="text-center py-5">
+                <i class="bi bi-file-earmark-text" style="font-size: 3rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">لا يوجد محتوى بعد</p>
+                <a href="{{ route('contents.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    إضافة أول محتوى
+                </a>
+            </div>
+            @endif
         </div>
-        @endif
-        @else
-        <div class="text-center py-5">
-            <i class="bi bi-file-earmark-text" style="font-size: 3rem; color: #ccc;"></i>
-            <p class="text-muted mt-3">لا يوجد محتوى بعد</p>
-            <a href="{{ route('contents.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>
-                إضافة أول محتوى
-            </a>
-        </div>
-        @endif
     </div>
 </div>
+@push('scripts')
+<script src="{{ asset('js/contents.js') }}"></script>
+@endpush
 @endsection
 

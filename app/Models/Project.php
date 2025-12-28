@@ -21,6 +21,9 @@ class Project extends Model
         'funding_needed',
         'sector',
         'location',
+        'governorate_id',
+        'latitude',
+        'longitude',
         'start_date',
         'expected_end_date',
         'actual_end_date',
@@ -36,6 +39,8 @@ class Project extends Model
         'required_capital' => 'decimal:2',
         'available_capital' => 'decimal:2',
         'funding_needed' => 'decimal:2',
+        'latitude' => 'decimal:8',
+        'longitude' => 'decimal:8',
         'start_date' => 'date',
         'expected_end_date' => 'date',
         'actual_end_date' => 'date',
@@ -64,6 +69,11 @@ class Project extends Model
     public function request()
     {
         return $this->belongsTo(Request::class, 'request_id');
+    }
+
+    public function governorate()
+    {
+        return $this->belongsTo(Governorate::class, 'governorate_id');
     }
 
     /**

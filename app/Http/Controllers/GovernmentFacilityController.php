@@ -261,4 +261,46 @@ class GovernmentFacilityController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * AJAX search for government facilities
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $status = $request->status ?? 'all';
+        $facility_type = $request->facility_type ?? 'all';
+        $featured = $request->featured ?? 'all';
+
+        $query = GovernmentFacility::query();
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('title', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('title_en', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('short_description', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('providing_authority', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by status
+        if ($status != 'all') {
+            $query->where('status', $status);
+        }
+
+        // Filter by facility type
+        if ($facility_type != 'all') {
+            $query->where('facility_type', $facility_type);
+        }
+
+        // Filter by featured
+        if ($featured != 'all') {
+            $query->where('is_featured', $featured);
+        }
+
+        $facilities = $query->orderBy('display_order')->orderBy('created_at', 'desc')->paginate(15);
+
+        return view('government-facilities.ajax_search', ['data' => $facilities]);
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\ProjectCategory;
 use App\Models\ProjectStatus;
+use App\Models\Governorate;
 use App\Models\User;
 use App\Models\Request as RequestModel;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class ProjectController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Project::with(['owner', 'category', 'status', 'request']);
+        $query = Project::with(['owner', 'category', 'status', 'request', 'governorate']);
 
         // Filter by status
         if ($request->has('status') && $request->status) {
@@ -62,10 +63,11 @@ class ProjectController extends Controller
     {
         $categories = ProjectCategory::all();
         $statuses = ProjectStatus::all();
+        $governorates = Governorate::where('is_active', true)->orderBy('display_order')->get();
         $owners = User::where('stats', 1)->get();
         $requests = RequestModel::with(['user', 'requestType'])->latest()->get();
         
-        return view('projects.create', compact('categories', 'statuses', 'owners', 'requests'));
+        return view('projects.create', compact('categories', 'statuses', 'governorates', 'owners', 'requests'));
     }
 
     /**
@@ -84,6 +86,9 @@ class ProjectController extends Controller
             'available_capital' => 'nullable|numeric|min:0',
             'sector' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
+            'governorate_id' => 'nullable|exists:governorates,id',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'start_date' => 'nullable|date',
             'expected_end_date' => 'nullable|date|after_or_equal:start_date',
             'notes' => 'nullable|string',
@@ -118,10 +123,11 @@ class ProjectController extends Controller
     {
         $categories = ProjectCategory::all();
         $statuses = ProjectStatus::all();
+        $governorates = Governorate::where('is_active', true)->orderBy('display_order')->get();
         $owners = User::where('stats', 1)->get();
         $requests = RequestModel::with(['user', 'requestType'])->latest()->get();
         
-        return view('projects.edit', compact('project', 'categories', 'statuses', 'owners', 'requests'));
+        return view('projects.edit', compact('project', 'categories', 'statuses', 'governorates', 'owners', 'requests'));
     }
 
     /**
@@ -140,6 +146,9 @@ class ProjectController extends Controller
             'available_capital' => 'nullable|numeric|min:0',
             'sector' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
+            'governorate_id' => 'nullable|exists:governorates,id',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'start_date' => 'nullable|date',
             'expected_end_date' => 'nullable|date|after_or_equal:start_date',
             'actual_end_date' => 'nullable|date',
@@ -196,5 +205,52 @@ class ProjectController extends Controller
 
         return redirect()->back()
             ->with('success', $message);
+    }
+
+    /**
+     * AJAX search for projects
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $status = $request->status ?? 'all';
+        $category = $request->category ?? 'all';
+        $owner = $request->owner ?? 'all';
+        $active = $request->active ?? 'all';
+
+        $query = Project::with(['owner', 'category', 'status', 'request', 'governorate']);
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('name', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('description', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('sector', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by status
+        if ($status != 'all') {
+            $query->where('status_id', $status);
+        }
+
+        // Filter by category
+        if ($category != 'all') {
+            $query->where('category_id', $category);
+        }
+
+        // Filter by owner
+        if ($owner != 'all') {
+            $query->where('owner_id', $owner);
+        }
+
+        // Filter by active
+        if ($active != 'all') {
+            $query->where('is_active', $active);
+        }
+
+        $projects = $query->latest()->paginate(15);
+
+        return view('projects.ajax_search', ['data' => $projects]);
     }
 }

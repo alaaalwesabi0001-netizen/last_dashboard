@@ -19,17 +19,19 @@
     </div>
     <div class="card-body">
         <!-- Filters -->
-        <form method="GET" action="{{ route('projects.index') }}" class="row g-3 mb-4">
+        <div class="row g-3 mb-4">
+            <input type="hidden" id="token_search" value="{{ csrf_token() }}">
+            <input type="hidden" id="ajax_search_url" value="{{ route('projects.ajax-search') }}">
             <div class="col-md-3">
                 <label class="form-label">البحث</label>
-                <input type="text" name="search" class="form-control" value="{{ request('search') }}" placeholder="اسم المشروع، الوصف، القطاع...">
+                <input type="text" id="search_by_text" class="form-control" placeholder="اسم المشروع، الوصف، القطاع...">
             </div>
             <div class="col-md-2">
                 <label class="form-label">الحالة</label>
-                <select name="status" class="form-select">
-                    <option value="">جميع الحالات</option>
+                <select id="status_search" class="form-select">
+                    <option value="all">جميع الحالات</option>
                     @foreach($statuses as $status)
-                        <option value="{{ $status->id }}" {{ request('status') == $status->id ? 'selected' : '' }}>
+                        <option value="{{ $status->id }}">
                             {{ $status->name }}
                         </option>
                     @endforeach
@@ -37,10 +39,10 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label">الفئة</label>
-                <select name="category" class="form-select">
-                    <option value="">جميع الفئات</option>
+                <select id="category_search" class="form-select">
+                    <option value="all">جميع الفئات</option>
                     @foreach($categories as $category)
-                        <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                        <option value="{{ $category->id }}">
                             {{ $category->name }}
                         </option>
                     @endforeach
@@ -48,35 +50,42 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label">صاحب المشروع</label>
-                <select name="owner" class="form-select">
-                    <option value="">جميع الملاك</option>
+                <select id="owner_search" class="form-select">
+                    <option value="all">جميع الملاك</option>
                     @foreach($owners as $owner)
-                        <option value="{{ $owner->id }}" {{ request('owner') == $owner->id ? 'selected' : '' }}>
+                        <option value="{{ $owner->id }}">
                             {{ $owner->name }}
                         </option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
+                <label class="form-label">الحالة</label>
+                <select id="active_search" class="form-select">
+                    <option value="all">الكل</option>
+                    <option value="1">نشط</option>
+                    <option value="0">غير نشط</option>
+                </select>
+            </div>
+            <div class="col-md-1">
                 <label class="form-label">&nbsp;</label>
                 <div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-funnel me-1"></i>تصفية
-                    </button>
                     <a href="{{ route('projects.index') }}" class="btn btn-secondary">
                         <i class="bi bi-x-circle me-1"></i>إعادة تعيين
                     </a>
                 </div>
             </div>
-        </form>
+        </div>
 
-        @if($projects->count() > 0)
+        <div id="ajax_responce_serarchDiv">
+            @if($projects->count() > 0)
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
                     <tr>
                         <th>#</th>
                         <th>اسم المشروع</th>
+                        <th>المحافظة</th>
                         <th>صاحب المشروع</th>
                         <th>الفئة</th>
                         <th>الحالة</th>
@@ -98,6 +107,16 @@
                             <strong>{{ $project->name }}</strong>
                             @if($project->sector)
                                 <br><small class="text-muted">{{ $project->sector }}</small>
+                            @endif
+                        </td>
+                        <td>
+                            @if($project->governorate)
+                                <span class="badge bg-primary">{{ $project->governorate->name }}</span>
+                                @if($project->location)
+                                    <br><small class="text-muted">{{ $project->location }}</small>
+                                @endif
+                            @else
+                                <span class="text-muted">غير محدد</span>
                             @endif
                         </td>
                         <td>
@@ -190,20 +209,24 @@
             </table>
         </div>
 
-        <!-- Pagination -->
-        <div class="mt-3">
-            {{ $projects->links() }}
+            <!-- Pagination -->
+            <div class="mt-3">
+                {{ $projects->links() }}
+            </div>
+            @else
+            <div class="text-center py-5">
+                <i class="bi bi-briefcase" style="font-size: 3rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">لا يوجد مشاريع بعد</p>
+                <a href="{{ route('projects.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    إضافة أول مشروع
+                </a>
+            </div>
+            @endif
         </div>
-        @else
-        <div class="text-center py-5">
-            <i class="bi bi-briefcase" style="font-size: 3rem; color: #ccc;"></i>
-            <p class="text-muted mt-3">لا يوجد مشاريع بعد</p>
-            <a href="{{ route('projects.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>
-                إضافة أول مشروع
-            </a>
-        </div>
-        @endif
     </div>
 </div>
+@push('scripts')
+<script src="{{ asset('js/projects.js') }}"></script>
+@endpush
 @endsection

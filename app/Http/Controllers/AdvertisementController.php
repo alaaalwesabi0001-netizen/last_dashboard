@@ -166,4 +166,44 @@ class AdvertisementController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * AJAX search for advertisements
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $status = $request->status ?? 'all';
+        $position = $request->position ?? 'all';
+        $active_search = $request->active_search ?? 'all';
+
+        $query = Advertisement::query();
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('title', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('description', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by status
+        if ($status != 'all') {
+            $query->where('status', $status);
+        }
+
+        // Filter by position
+        if ($position != 'all') {
+            $query->where('position', $position);
+        }
+
+        // Filter by active
+        if ($active_search != 'all') {
+            $query->where('is_active', $active_search);
+        }
+
+        $advertisements = $query->orderBy('display_order')->orderBy('created_at', 'desc')->paginate(15);
+
+        return view('advertisements.ajax_search', ['data' => $advertisements]);
+    }
 }

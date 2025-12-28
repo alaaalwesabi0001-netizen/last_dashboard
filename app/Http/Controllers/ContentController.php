@@ -346,4 +346,38 @@ class ContentController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * AJAX search for contents
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $page_id = $request->page_id ?? 'all';
+        $stats = $request->stats ?? 'all';
+
+        $query = Content::with(['page']);
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('slug', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('slug_en', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by page
+        if ($page_id != 'all') {
+            $query->where('page_id', $page_id);
+        }
+
+        // Filter by status
+        if ($stats != 'all') {
+            $query->where('stats', $stats);
+        }
+
+        $contents = $query->latest()->paginate(15);
+
+        return view('contents.ajax_search', ['data' => $contents]);
+    }
 }

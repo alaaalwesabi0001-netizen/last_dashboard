@@ -94,6 +94,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/news/{news}/toggle-featured', [NewsController::class, 'toggleFeatured'])->name('news.toggle-featured');
     });
     Route::get('/news/{news}', [NewsController::class, 'show'])->middleware('permission:view,all')->name('news.show');
+    Route::post('/news/ajax-search', [NewsController::class, 'ajax_search'])->middleware('permission:view,all')->name('news.ajax-search');
     
     // Advertisement Management Routes
     Route::get('/advertisements', [AdvertisementController::class, 'index'])->middleware('permission:view,all')->name('advertisements.index');
@@ -108,6 +109,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/advertisements/{advertisement}/toggle-active', [AdvertisementController::class, 'toggleActive'])->name('advertisements.toggle-active');
     });
     Route::get('/advertisements/{advertisement}', [AdvertisementController::class, 'show'])->middleware('permission:view,all')->name('advertisements.show');
+    Route::post('/advertisements/ajax-search', [AdvertisementController::class, 'ajax_search'])->middleware('permission:view,all')->name('advertisements.ajax-search');
     
     // Service Management Routes
     Route::get('/services', [ServiceController::class, 'index'])->middleware('permission:view,all')->name('services.index');
@@ -122,6 +124,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/services/{service}/toggle-featured', [ServiceController::class, 'toggleFeatured'])->name('services.toggle-featured');
     });
     Route::get('/services/{service}', [ServiceController::class, 'show'])->middleware('permission:view,all')->name('services.show');
+    Route::post('/services/ajax-search', [ServiceController::class, 'ajax_search'])->middleware('permission:view,all')->name('services.ajax-search');
     
     // Content Management Routes
     Route::get('/pages', [PageController::class, 'index'])->middleware('permission:view,all')->name('pages.index');
@@ -136,6 +139,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/pages/{page}/toggle-active', [PageController::class, 'toggleActive'])->name('pages.toggle-active');
     });
     Route::get('/pages/{page}', [PageController::class, 'show'])->middleware('permission:view,all')->name('pages.show');
+    Route::post('/pages/ajax-search', [PageController::class, 'ajax_search'])->middleware('permission:view,all')->name('pages.ajax-search');
     
     Route::get('/content-types', [ContentTypeController::class, 'index'])->middleware('permission:view,all')->name('content-types.index');
     Route::middleware(['permission:all'])->group(function () {
@@ -162,6 +166,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/contents/{content}/toggle-active', [ContentController::class, 'toggleActive'])->name('contents.toggle-active');
     });
     Route::get('/contents/{content}', [ContentController::class, 'show'])->middleware('permission:view,all')->name('contents.show');
+    Route::post('/contents/ajax-search', [ContentController::class, 'ajax_search'])->middleware('permission:view,all')->name('contents.ajax-search');
     
     // Government Facilities Management Routes
     Route::get('/government-facilities', [GovernmentFacilityController::class, 'index'])->middleware('permission:view,all')->name('government-facilities.index');
@@ -177,6 +182,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/government-facilities/{governmentFacility}/toggle-active', [GovernmentFacilityController::class, 'toggleActive'])->name('government-facilities.toggle-active');
     });
     Route::get('/government-facilities/{governmentFacility}', [GovernmentFacilityController::class, 'show'])->middleware('permission:view,all')->name('government-facilities.show');
+    Route::post('/government-facilities/ajax-search', [GovernmentFacilityController::class, 'ajax_search'])->middleware('permission:view,all')->name('government-facilities.ajax-search');
     
     // Partners Management Routes
     Route::get('/partners', [PartnerController::class, 'index'])->middleware('permission:view,all')->name('partners.index');
@@ -192,4 +198,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/partners/{partner}/toggle-active', [PartnerController::class, 'toggleActive'])->name('partners.toggle-active');
     });
     Route::get('/partners/{partner}', [PartnerController::class, 'show'])->middleware('permission:view,all')->name('partners.show');
+    Route::post('/partners/ajax-search', [PartnerController::class, 'ajax_search'])->middleware('permission:view,all')->name('partners.ajax-search');
+    
+    // Projects AJAX Search Route
+    Route::post('/projects/ajax-search', [ProjectController::class, 'ajax_search'])->middleware('permission:view,all')->name('projects.ajax-search');
 });

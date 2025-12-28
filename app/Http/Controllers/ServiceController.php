@@ -214,4 +214,51 @@ class ServiceController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * AJAX search for services
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $status = $request->status ?? 'all';
+        $category = $request->category ?? 'all';
+        $service_type = $request->service_type ?? 'all';
+        $featured = $request->featured ?? 'all';
+
+        $query = Service::with('category');
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('name', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('description', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('full_description', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by status
+        if ($status != 'all') {
+            $query->where('status', $status);
+        }
+
+        // Filter by category
+        if ($category != 'all') {
+            $query->where('category_id', $category);
+        }
+
+        // Filter by service type
+        if ($service_type != 'all') {
+            $query->where('service_type', $service_type);
+        }
+
+        // Filter by featured
+        if ($featured != 'all') {
+            $query->where('is_featured', $featured);
+        }
+
+        $services = $query->orderBy('display_order')->orderBy('created_at', 'desc')->paginate(15);
+
+        return view('services.ajax_search', ['data' => $services]);
+    }
 }

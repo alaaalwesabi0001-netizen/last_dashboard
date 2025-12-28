@@ -19,26 +19,28 @@
     </div>
     <div class="card-body">
         <!-- Filters -->
-        <form method="GET" action="{{ route('government-facilities.index') }}" class="row g-3 mb-4">
+        <div class="row g-3 mb-4">
+            <input type="hidden" id="token_search" value="{{ csrf_token() }}">
+            <input type="hidden" id="ajax_search_url" value="{{ route('government-facilities.ajax-search') }}">
             <div class="col-md-3">
                 <label class="form-label">البحث</label>
-                <input type="text" name="search" class="form-control" value="{{ request('search') }}" placeholder="اسم التسهيل، الجهة...">
+                <input type="text" id="search_by_text" class="form-control" placeholder="اسم التسهيل، الجهة...">
             </div>
             <div class="col-md-2">
                 <label class="form-label">الحالة</label>
-                <select name="status" class="form-select">
-                    <option value="">جميع الحالات</option>
-                    <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>مسودة</option>
-                    <option value="published" {{ request('status') == 'published' ? 'selected' : '' }}>منشور</option>
-                    <option value="archived" {{ request('status') == 'archived' ? 'selected' : '' }}>مؤرشف</option>
+                <select id="status_search" class="form-select">
+                    <option value="all">جميع الحالات</option>
+                    <option value="draft">مسودة</option>
+                    <option value="published">منشور</option>
+                    <option value="archived">مؤرشف</option>
                 </select>
             </div>
             <div class="col-md-2">
                 <label class="form-label">نوع التسهيل</label>
-                <select name="facility_type" class="form-select">
-                    <option value="">جميع الأنواع</option>
+                <select id="facility_type_search" class="form-select">
+                    <option value="all">جميع الأنواع</option>
                     @foreach($facilityTypes as $type)
-                        <option value="{{ $type }}" {{ request('facility_type') == $type ? 'selected' : '' }}>
+                        <option value="{{ $type }}">
                             {{ $type }}
                         </option>
                     @endforeach
@@ -46,26 +48,24 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label">مميز</label>
-                <select name="featured" class="form-select">
-                    <option value="">الكل</option>
-                    <option value="1" {{ request('featured') == '1' ? 'selected' : '' }}>مميز</option>
-                    <option value="0" {{ request('featured') == '0' ? 'selected' : '' }}>غير مميز</option>
+                <select id="featured_search" class="form-select">
+                    <option value="all">الكل</option>
+                    <option value="1">مميز</option>
+                    <option value="0">غير مميز</option>
                 </select>
             </div>
             <div class="col-md-3">
                 <label class="form-label">&nbsp;</label>
                 <div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-funnel me-1"></i>تصفية
-                    </button>
                     <a href="{{ route('government-facilities.index') }}" class="btn btn-secondary">
                         <i class="bi bi-x-circle me-1"></i>إعادة تعيين
                     </a>
                 </div>
             </div>
-        </form>
+        </div>
 
-        @if($facilities->count() > 0)
+        <div id="ajax_responce_serarchDiv">
+            @if($facilities->count() > 0)
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
@@ -156,21 +156,25 @@
             </table>
         </div>
 
-        <!-- Pagination -->
-        <div class="mt-3">
-            {{ $facilities->links() }}
+            <!-- Pagination -->
+            <div class="mt-3">
+                {{ $facilities->links() }}
+            </div>
+            @else
+            <div class="text-center py-5">
+                <i class="bi bi-building" style="font-size: 3rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">لا توجد تسهيلات حكومية بعد</p>
+                <a href="{{ route('government-facilities.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    إضافة أول تسهيل حكومي
+                </a>
+            </div>
+            @endif
         </div>
-        @else
-        <div class="text-center py-5">
-            <i class="bi bi-building" style="font-size: 3rem; color: #ccc;"></i>
-            <p class="text-muted mt-3">لا توجد تسهيلات حكومية بعد</p>
-            <a href="{{ route('government-facilities.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>
-                إضافة أول تسهيل حكومي
-            </a>
-        </div>
-        @endif
     </div>
 </div>
+@push('scripts')
+<script src="{{ asset('js/government-facilities.js') }}"></script>
+@endpush
 @endsection
 

@@ -142,6 +142,22 @@
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">
+                    <i class="bi bi-geo-alt me-2"></i>
+                    خارطة المشاريع في الجمهورية اليمنية
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="yemen-map" style="height: 600px; width: 100%; border-radius: 8px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
                     <i class="bi bi-speedometer2 me-2"></i>
                     مرحباً بك في لوحة التحكم
                 </h5>
@@ -175,5 +191,48 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #yemen-map {
+        z-index: 1;
+    }
+</style>
+<script>
+    // بيانات المشاريع من Laravel
+    const projects = @json($projects);
+    
+    // إنشاء الخارطة
+    const map = L.map('yemen-map').setView([15.5, 44.2], 6);
+    
+    // إضافة طبقة الخارطة
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+    }).addTo(map);
+    
+    // إضافة المشاريع كعلامات على الخارطة
+    projects.forEach(function(project) {
+        const marker = L.marker([project.latitude, project.longitude]).addTo(map);
+        
+        // إنشاء popup للمشروع
+        const popupContent = `
+            <div style="min-width: 200px;">
+                <h6 style="margin-bottom: 10px; color: #0d679f;"><strong>${project.name}</strong></h6>
+                <p style="margin: 5px 0; font-size: 12px;"><strong>المحافظة:</strong> ${project.governorate}</p>
+                <p style="margin: 5px 0; font-size: 12px;"><strong>الموقع:</strong> ${project.location || 'غير محدد'}</p>
+                <p style="margin: 5px 0; font-size: 12px;"><strong>الفئة:</strong> ${project.category}</p>
+                <p style="margin: 5px 0; font-size: 12px;"><strong>الحالة:</strong> ${project.status}</p>
+                ${project.sector ? `<p style="margin: 5px 0; font-size: 12px;"><strong>القطاع:</strong> ${project.sector}</p>` : ''}
+                ${project.required_capital ? `<p style="margin: 5px 0; font-size: 12px;"><strong>رأس المال:</strong> ${parseFloat(project.required_capital).toLocaleString()} ر.س</p>` : ''}
+                <a href="/projects/${project.id}" class="btn btn-sm btn-primary mt-2" style="width: 100%;">عرض التفاصيل</a>
+            </div>
+        `;
+        
+        marker.bindPopup(popupContent);
+    });
+</script>
+@endpush
 @endsection
 

@@ -236,4 +236,46 @@ class PartnerController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * AJAX search for partners
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $partner_type = $request->partner_type ?? 'all';
+        $featured = $request->featured ?? 'all';
+        $active = $request->active ?? 'all';
+
+        $query = Partner::query();
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('name', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('name_en', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('description', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('partner_type', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by partner type
+        if ($partner_type != 'all') {
+            $query->where('partner_type', $partner_type);
+        }
+
+        // Filter by featured
+        if ($featured != 'all') {
+            $query->where('is_featured', $featured);
+        }
+
+        // Filter by active
+        if ($active != 'all') {
+            $query->where('is_active', $active);
+        }
+
+        $partners = $query->orderBy('display_order')->orderBy('created_at', 'desc')->paginate(15);
+
+        return view('partners.ajax_search', ['data' => $partners]);
+    }
 }

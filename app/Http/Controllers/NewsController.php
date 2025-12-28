@@ -210,4 +210,45 @@ class NewsController extends Controller
 
         return redirect()->back()->with('success', $message);
     }
+
+    /**
+     * AJAX search for news
+     */
+    public function ajax_search(Request $request)
+    {
+        $search_by_text = $request->search_by_text ?? '';
+        $status = $request->status ?? 'all';
+        $category = $request->category ?? 'all';
+        $featured = $request->featured ?? 'all';
+
+        $query = News::with(['category', 'author']);
+
+        // Search by text
+        if ($search_by_text != '') {
+            $query->where(function($q) use ($search_by_text) {
+                $q->where('title', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('content', 'like', '%' . $search_by_text . '%')
+                  ->orWhere('excerpt', 'like', '%' . $search_by_text . '%');
+            });
+        }
+
+        // Filter by status
+        if ($status != 'all') {
+            $query->where('status', $status);
+        }
+
+        // Filter by category
+        if ($category != 'all') {
+            $query->where('category_id', $category);
+        }
+
+        // Filter by featured
+        if ($featured != 'all') {
+            $query->where('is_featured', $featured);
+        }
+
+        $news = $query->latest()->paginate(15);
+
+        return view('news.ajax_search', ['data' => $news]);
+    }
 }

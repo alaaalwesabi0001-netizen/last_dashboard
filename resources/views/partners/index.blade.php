@@ -19,17 +19,19 @@
     </div>
     <div class="card-body">
         <!-- Filters -->
-        <form method="GET" action="{{ route('partners.index') }}" class="row g-3 mb-4">
+        <div class="row g-3 mb-4">
+            <input type="hidden" id="token_search" value="{{ csrf_token() }}">
+            <input type="hidden" id="ajax_search_url" value="{{ route('partners.ajax-search') }}">
             <div class="col-md-3">
                 <label class="form-label">البحث</label>
-                <input type="text" name="search" class="form-control" value="{{ request('search') }}" placeholder="اسم الشريك، النوع...">
+                <input type="text" id="search_by_text" class="form-control" placeholder="اسم الشريك، النوع...">
             </div>
             <div class="col-md-2">
                 <label class="form-label">نوع الشريك</label>
-                <select name="partner_type" class="form-select">
-                    <option value="">جميع الأنواع</option>
+                <select id="partner_type_search" class="form-select">
+                    <option value="all">جميع الأنواع</option>
                     @foreach($partnerTypes as $type)
-                        <option value="{{ $type }}" {{ request('partner_type') == $type ? 'selected' : '' }}>
+                        <option value="{{ $type }}">
                             {{ $type }}
                         </option>
                     @endforeach
@@ -37,34 +39,32 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label">مميز</label>
-                <select name="featured" class="form-select">
-                    <option value="">الكل</option>
-                    <option value="1" {{ request('featured') == '1' ? 'selected' : '' }}>مميز</option>
-                    <option value="0" {{ request('featured') == '0' ? 'selected' : '' }}>غير مميز</option>
+                <select id="featured_search" class="form-select">
+                    <option value="all">الكل</option>
+                    <option value="1">مميز</option>
+                    <option value="0">غير مميز</option>
                 </select>
             </div>
             <div class="col-md-2">
                 <label class="form-label">الحالة</label>
-                <select name="active" class="form-select">
-                    <option value="">الكل</option>
-                    <option value="1" {{ request('active') == '1' ? 'selected' : '' }}>نشط</option>
-                    <option value="0" {{ request('active') == '0' ? 'selected' : '' }}>غير نشط</option>
+                <select id="active_search" class="form-select">
+                    <option value="all">الكل</option>
+                    <option value="1">نشط</option>
+                    <option value="0">غير نشط</option>
                 </select>
             </div>
             <div class="col-md-3">
                 <label class="form-label">&nbsp;</label>
                 <div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-funnel me-1"></i>تصفية
-                    </button>
                     <a href="{{ route('partners.index') }}" class="btn btn-secondary">
                         <i class="bi bi-x-circle me-1"></i>إعادة تعيين
                     </a>
                 </div>
             </div>
-        </form>
+        </div>
 
-        @if($partners->count() > 0)
+        <div id="ajax_responce_serarchDiv">
+            @if($partners->count() > 0)
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
@@ -160,21 +160,25 @@
             </table>
         </div>
 
-        <!-- Pagination -->
-        <div class="mt-3">
-            {{ $partners->links() }}
+            <!-- Pagination -->
+            <div class="mt-3">
+                {{ $partners->links() }}
+            </div>
+            @else
+            <div class="text-center py-5">
+                <i class="bi bi-people" style="font-size: 3rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">لا يوجد شركاء بعد</p>
+                <a href="{{ route('partners.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    إضافة أول شريك
+                </a>
+            </div>
+            @endif
         </div>
-        @else
-        <div class="text-center py-5">
-            <i class="bi bi-people" style="font-size: 3rem; color: #ccc;"></i>
-            <p class="text-muted mt-3">لا يوجد شركاء بعد</p>
-            <a href="{{ route('partners.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>
-                إضافة أول شريك
-            </a>
-        </div>
-        @endif
     </div>
 </div>
+@push('scripts')
+<script src="{{ asset('js/partners.js') }}"></script>
+@endpush
 @endsection
 
