@@ -6,7 +6,7 @@
 @section('content')
 <div class="row">
     <div class="col-md-4 mb-4">
-        <div class="card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="card text-white" style="background: linear-gradient(45deg, #185974 20%, #27AEB9 80%, #706F6F 100%);">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -22,7 +22,7 @@
     </div>
 
     <div class="col-md-4 mb-4">
-        <div class="card text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <div class="card text-white" style="background: linear-gradient(135deg, #185974 20%, #27AEB9 80%, #706F6F 100%);">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -38,7 +38,7 @@
     </div>
 
     <div class="col-md-4 mb-4">
-        <div class="card text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <div class="card text-white" style="background: linear-gradient(to bottom,  #185974 20%, #27AEB9 80%, #706F6F 100%);">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -56,7 +56,7 @@
 
 <div class="row">
     <div class="col-md-3 mb-4">
-        <div class="card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="card text-white" style="background: linear-gradient(135deg, #185974 0%, #185980 100%);">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -73,7 +73,7 @@
 
 <div class="row">
     <div class="col-md-3 mb-4">
-        <div class="card text-white" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+        <div class="card text-white" style="background: linear-gradient(145deg,  #185974 20%, #27AEB9 80%, #706F6F 100%);">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -105,7 +105,7 @@
     </div>
 
     <div class="col-md-3 mb-4">
-        <div class="card text-white" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+        <div class="card text-white" style="background: linear-gradient(135deg, #a8edea 0%, #185974 100%);">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -121,7 +121,7 @@
     </div>
 
     <div class="col-md-3 mb-4">
-        <div class="card text-white" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+        <div class="card text-white" style="background: linear-gradient(135deg, #185974 0%, #27AEB9 100%);">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>

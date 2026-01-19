@@ -14,6 +14,8 @@ use App\Http\Controllers\ContentTypeController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\GovernmentFacilityController;
 use App\Http\Controllers\PartnerController;
+use App\Http\Controllers\FormController;
+use App\Http\Controllers\ProcessHistoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -202,4 +204,25 @@ Route::middleware(['auth'])->group(function () {
     
     // Projects AJAX Search Route
     Route::post('/projects/ajax-search', [ProjectController::class, 'ajax_search'])->middleware('permission:view,all')->name('projects.ajax-search');
+    
+    // Forms Management Routes
+    Route::get('/forms', [FormController::class, 'index'])->middleware('permission:view,all')->name('forms.index');
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/forms/create', [FormController::class, 'create'])->name('forms.create');
+        Route::post('/forms', [FormController::class, 'store'])->name('forms.store');
+    });
+    Route::middleware(['permission:all'])->group(function () {
+        Route::get('/forms/{form}/edit', [FormController::class, 'edit'])->name('forms.edit');
+        Route::put('/forms/{form}', [FormController::class, 'update'])->name('forms.update');
+        Route::delete('/forms/{form}', [FormController::class, 'destroy'])->name('forms.destroy');
+        Route::post('/forms/{form}/toggle-active', [FormController::class, 'toggleActive'])->name('forms.toggle-active');
+    });
+    Route::get('/forms/{form}', [FormController::class, 'show'])->middleware('permission:view,all')->name('forms.show');
+    Route::post('/forms/{form}/submit', [FormController::class, 'submit'])->middleware('permission:view,all,insert')->name('forms.submit');
+    Route::post('/forms/ajax-search', [FormController::class, 'ajax_search'])->middleware('permission:view,all')->name('forms.ajax-search');
+    
+    // Process History Routes
+    Route::get('/process-history', [ProcessHistoryController::class, 'index'])->middleware('permission:view,all')->name('process-history.index');
+    Route::get('/process-history/{processHistory}', [ProcessHistoryController::class, 'show'])->middleware('permission:view,all')->name('process-history.show');
+    Route::post('/process-history/ajax-search', [ProcessHistoryController::class, 'ajax_search'])->middleware('permission:view,all')->name('process-history.ajax-search');
 });

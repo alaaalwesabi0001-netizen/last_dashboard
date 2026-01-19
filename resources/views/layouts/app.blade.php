@@ -17,7 +17,7 @@
         }
         .sidebar {
             min-height: 100vh;
-            background: linear-gradient(135deg, #0d679fff 0%, #0d679fff 100%);
+            background: linear-gradient(135deg, rgb(2, 18, 28) 0%, rgb(3, 29, 46) 100%);
             box-shadow: 2px 0 10px rgba(0,0,0,0.1);
         }
         .sidebar .nav-link {
@@ -96,13 +96,13 @@
         }
         .logo {
             display: flex;
-            background-color: #fff;
+            /* background-color: #fff; */
             justify-content: center;
             
         }
 
         .logo img {
-            width: 82px;
+            width: 150px;
         }
     </style>
     
@@ -116,7 +116,7 @@
             <nav class="col-md-3 col-lg-2 sidebar">
                 <div class="position-sticky pt-3">
                      <div class='logo'>
-                    <img src="{{ asset('images/MM.png') }}"/>
+                    <img src="{{ asset('images/IMG.jpg') }}"/>
                     </div>
                     <div class="text-center mb-4">
                         <h4 class="text-white mb-0">
@@ -182,6 +182,16 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('partners.*') ? 'active' : '' }}" href="{{ route('partners.index') }}">
                                 <i class="bi bi-people me-2"></i> إدارة الشركاء
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('forms.*') ? 'active' : '' }}" href="{{ route('forms.index') }}">
+                                <i class="bi bi-file-earmark-text me-2"></i> إدارة النماذج
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('process-history.*') ? 'active' : '' }}" href="{{ route('process-history.index') }}">
+                                <i class="bi bi-clock-history me-2"></i> سجل النشاطات
                             </a>
                         </li>
                     </ul>

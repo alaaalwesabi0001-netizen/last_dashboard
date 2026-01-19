@@ -28,7 +28,7 @@ class ContentController extends Controller
         if ($request->has('search') && $request->search) {
             $query->where(function($q) use ($request) {
                 $q->where('slug', 'like', '%' . $request->search . '%')
-                  ->orWhere('slug_en', 'like', '%' . $request->search . '%');
+                    ->orWhere('slug_en', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -91,11 +91,11 @@ class ContentController extends Controller
         $filePath = null;
         $fileType = null;
         $fileName = null;
-        
+
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $fileName = $file->getClientOriginalName();
-            
+
             // Determine file type
             $mimeType = $file->getMimeType();
             if (str_starts_with($mimeType, 'image/')) {
@@ -141,6 +141,7 @@ class ContentController extends Controller
                     'additional_info_en' => $validated['additional_info_en'] ?? null,
                     'stats' => $request->has('content_detail_stats') ? 1 : 0,
                 ]);
+                
             }
         }
 
@@ -213,11 +214,11 @@ class ContentController extends Controller
         $filePath = null;
         $fileType = null;
         $fileName = null;
-        
+
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $fileName = $file->getClientOriginalName();
-            
+
             // Determine file type
             $mimeType = $file->getMimeType();
             if (str_starts_with($mimeType, 'image/')) {
@@ -250,7 +251,7 @@ class ContentController extends Controller
                     'content_en' => $validated['content_en'] ?? null,
                     'stats' => $request->has('content_info_stats') ? 1 : 0,
                 ];
-                
+
                 // Update file if new file uploaded
                 if ($filePath) {
                     // Delete old file if exists
@@ -263,7 +264,7 @@ class ContentController extends Controller
                 } elseif ($fileType) {
                     $updateData['file_type'] = $fileType;
                 }
-                
+
                 $contentInfo->update($updateData);
 
                 // Update or Create Content Detail
@@ -340,8 +341,8 @@ class ContentController extends Controller
         $newStats = $content->stats ? 0 : 1;
         $content->update(['stats' => $newStats]);
 
-        $message = $newStats 
-            ? 'تم تفعيل المحتوى بنجاح' 
+        $message = $newStats
+            ? 'تم تفعيل المحتوى بنجاح'
             : 'تم إلغاء تفعيل المحتوى بنجاح';
 
         return redirect()->back()->with('success', $message);

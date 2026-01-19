@@ -40,6 +40,10 @@ class LoginController extends Controller
             }
 
             $request->session()->regenerate();
+            
+            // Log login activity
+            $this->logActivity('login', 'تم تسجيل الدخول بنجاح', Auth::id());
+            
             return redirect()->intended(route('dashboard'));
         }
 
@@ -53,6 +57,13 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
+        $userId = Auth::id();
+        
+        // Log logout activity before logout
+        if ($userId) {
+            $this->logActivity('logout', 'تم تسجيل الخروج', $userId);
+        }
+        
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
